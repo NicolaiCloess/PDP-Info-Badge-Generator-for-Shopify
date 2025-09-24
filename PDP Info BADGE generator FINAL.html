@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDP Info Badge Vorschau und Tester</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+        .controls {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .preview {
+            background: white;
+            padding: 30px 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        textarea {
+            height: 60px;
+            resize: vertical;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        input[type="checkbox"] {
+            width: auto;
+            margin-right: 8px;
+        }
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+        }
+        .color-input {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .color-input input[type="color"] {
+            width: 50px;
+            height: 35px;
+            padding: 0;
+            border: none;
+            cursor: pointer;
+        }
+        .preview-badge {
+            display: inline-flex;
+            align-items: center;
+            white-space: pre;
+            padding: 8px 16px;
+            background: white;
+            border-radius: 4px;
+            border: 1px solid #e0e0e0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        .preview-area {
+            background: linear-gradient(45deg, #f8f8f8 25%, transparent 25%), 
+                        linear-gradient(-45deg, #f8f8f8 25%, transparent 25%), 
+                        linear-gradient(45deg, transparent 75%, #f8f8f8 75%), 
+                        linear-gradient(-45deg, transparent 75%, #f8f8f8 75%);
+            background-size: 8px 8px;
+            background-position: 0 0, 0 4px, 4px -4px, -4px 0px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 20px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            margin: 20px 0;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        h2 {
+            color: #555;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        .code-output {
+            background: #f8f8f8;
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+            margin-top: 20px;
+            white-space: pre-wrap;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #333;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 11px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s ease;
+            font-weight: 500;
+            z-index: 10;
+        }
+        .copy-btn:hover {
+            background: #000;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        .copy-btn:active {
+            transform: translateY(0);
+        }
+        .tip {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 10px 15px;
+            margin: 15px 0;
+            border-radius: 0 5px 5px 0;
+        }
+        .warning {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+            padding: 10px 15px;
+            margin: 15px 0;
+            border-radius: 0 5px 5px 0;
+        }
+        .alignment-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        .align-btn {
+            background: white;
+            border: 1px solid #ddd;
+            padding: 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
+            color: #666;
+            min-width: 36px;
+            height: 36px;
+        }
+        .align-btn:hover {
+            border-color: #007bff;
+            color: #007bff;
+            box-shadow: 0 0 0 1px rgba(0,123,255,0.25);
+        }
+        .align-btn.active {
+            background: #007bff;
+            border-color: #007bff;
+            color: white;
+            box-shadow: 0 1px 3px rgba(0,123,255,0.3);
+        }
+        .align-btn svg {
+            width: 12px;
+            height: 12px;
+        }
+        .suffix-input {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .suffix-input input {
+            flex: 1;
+            margin: 0;
+        }
+        .remove-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            min-width: 60px;
+        }
+        .add-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🏷️ PDP Info Badge Vorschau und Tester</h1>
+    
+    <div class="container">
+        <div class="controls">
+            <h2>⚙️ Einstellungen</h2>
+            
+            <h3>📋 Anzeige-Bedingungen</h3>
+            
+            <div class="form-group">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="showWhenAvailable" checked>
+                    <label for="showWhenAvailable">Bei verfügbaren Produkten anzeigen</label>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="showWhenUnavailable">
+                    <label for="showWhenUnavailable">Bei nicht verfügbaren Produkten anzeigen</label>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="showForGiftCards">
+                    <label for="showForGiftCards">Bei Gutscheinen anzeigen</label>
+                </div>
+            </div>
+            
+            <div class="tip" style="font-size: 12px; margin: 15px 0; padding: 8px 12px; background: #d1ecf1; border-left: 4px solid #17a2b8;">
+                ℹ️ <strong>Info:</strong> Gutscheine werden automatisch über Shopify's <code>product.gift_card?</code> erkannt.
+            </div>
+            
+            <h3 style="margin-top: 25px;">📝 Text-Inhalte</h3>
+            
+            <div class="form-group">
+                <label>Linker Text:</label>
+                <input type="text" id="leftText" value="Aktuell Verfügbar" placeholder="Aktuell Verfügbar">
+            </div>
+            
+            <div class="form-group">
+                <label>Mittlerer Trenner (Leerzeichen sichtbar):</label>
+                <input type="text" id="middleSeparator" value="   —   " placeholder="z.B: ' — ' oder '     •     '">
+            </div>
+            
+            <div class="form-group">
+                <label>Rechter Text:</label>
+                <input type="text" id="rightText" value="in 1-3 Tagen bei dir" placeholder="in 1-3 Tagen bei dir">
+            </div>
+            
+            <div class="form-group">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="showDot" checked>
+                    <label for="showDot">Punkt anzeigen (●)</label>
+                </div>
+            </div>
+            
+            <h3 style="margin-top: 25px;">🎨 Farben</h3>
+            
+            <div class="form-group">
+                <label>Badge Hintergrund:</label>
+                <div class="color-input">
+                    <input type="color" id="badgeBackground" value="#ffffff">
+                    <input type="text" id="badgeBackgroundHex" value="#ffffff" placeholder="transparent für durchsichtig">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="transparentBackground">
+                    <label for="transparentBackground">Transparenter Hintergrund</label>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Punkt-Farbe:</label>
+                <div class="color-input">
+                    <input type="color" id="dotColor" value="#2ecc71">
+                    <input type="text" id="dotColorHex" value="#2ecc71">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Linker Text Farbe:</label>
+                <div class="color-input">
+                    <input type="color" id="leftColor" value="#2ecc71">
+                    <input type="text" id="leftColorHex" value="#2ecc71">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Trenner Farbe:</label>
+                <div class="color-input">
+                    <input type="color" id="middleColor" value="#2ecc71">
+                    <input type="text" id="middleColorHex" value="#2ecc71">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Rechter Text Farbe:</label>
+                <div class="color-input">
+                    <input type="color" id="rightColor" value="#2ecc71">
+                    <input type="text" id="rightColorHex" value="#2ecc71">
+                </div>
+            </div>
+            
+            <h3 style="margin-top: 25px;">🔤 Styling</h3>
+            
+            <div class="form-group">
+                <label>Schriftgröße:</label>
+                <input type="text" id="fontSize" value="16px">
+            </div>
+            
+            <div class="form-group">
+                <label>Schriftart (nur für Preview):</label>
+                <select id="fontFamily">
+                    <optgroup label="Sans-Serif">
+                        <option value="Arial, sans-serif">Arial</option>
+                        <option value="Helvetica, sans-serif">Helvetica</option>
+                        <option value="'Helvetica Neue', Helvetica, sans-serif">Helvetica Neue</option>
+                        <option value="Verdana, sans-serif">Verdana</option>
+                        <option value="Tahoma, sans-serif">Tahoma</option>
+                        <option value="'Trebuchet MS', sans-serif">Trebuchet MS</option>
+                        <option value="'Lucida Sans Unicode', sans-serif">Lucida Sans Unicode</option>
+                        <option value="'Century Gothic', sans-serif">Century Gothic</option>
+                        <option value="Calibri, sans-serif">Calibri</option>
+                        <option value="'Franklin Gothic Medium', sans-serif">Franklin Gothic Medium</option>
+                        <option value="'Segoe UI', Tahoma, Geneva, Verdana, sans-serif">Segoe UI</option>
+                        <option value="'Open Sans', sans-serif">Open Sans</option>
+                        <option value="Roboto, sans-serif">Roboto</option>
+                        <option value="Lato, sans-serif">Lato</option>
+                        <option value="Montserrat, sans-serif">Montserrat</option>
+                        <option value="Poppins, sans-serif">Poppins</option>
+                        <option value="'Source Sans Pro', sans-serif">Source Sans Pro</option>
+                        <option value="Ubuntu, sans-serif">Ubuntu</option>
+                        <option value="'PT Sans', sans-serif">PT Sans</option>
+                        <option value="'Work Sans', sans-serif">Work Sans</option>
+                        <option value="Inter, sans-serif">Inter</option>
+                    </optgroup>
+                    <optgroup label="Serif">
+                        <option value="'Times New Roman', serif">Times New Roman</option>
+                        <option value="Times, serif">Times</option>
+                        <option value="Georgia, serif">Georgia</option>
+                        <option value="'Book Antiqua', serif">Book Antiqua</option>
+                        <option value="Garamond, serif">Garamond</option>
+                        <option value="'Palatino Linotype', serif">Palatino Linotype</option>
+                        <option value="'MS Serif', serif">MS Serif</option>
+                        <option value="'New York', serif">New York</option>
+                        <option value="Baskerville, serif">Baskerville</option>
+                        <option value="'Crimson Text', serif">Crimson Text</option>
+                        <option value="'Playfair Display', serif">Playfair Display</option>
+                        <option value="Merriweather, serif">Merriweather</option>
+                        <option value="'PT Serif', serif">PT Serif</option>
+                        <option value="'Source Serif Pro', serif">Source Serif Pro</option>
+                        <option value="Lora, serif">Lora</option>
+                        <option value="'EB Garamond', serif">EB Garamond</option>
+                    </optgroup>
+                    <optgroup label="Monospace">
+                        <option value="'Courier New', monospace">Courier New</option>
+                        <option value="Courier, monospace">Courier</option>
+                        <option value="'Lucida Console', monospace">Lucida Console</option>
+                        <option value="Monaco, monospace">Monaco</option>
+                        <option value="Consolas, monospace">Consolas</option>
+                        <option value="'Andale Mono', monospace">Andale Mono</option>
+                        <option value="'DejaVu Sans Mono', monospace">DejaVu Sans Mono</option>
+                        <option value="'Liberation Mono', monospace">Liberation Mono</option>
+                        <option value="Menlo, monospace">Menlo</option>
+                        <option value="'Source Code Pro', monospace">Source Code Pro</option>
+                        <option value="'Fira Code', monospace">Fira Code</option>
+                        <option value="'JetBrains Mono', monospace">JetBrains Mono</option>
+                    </optgroup>
+                    <optgroup label="Display/Decorative">
+                        <option value="Impact, sans-serif">Impact</option>
+                        <option value="'Arial Black', sans-serif">Arial Black</option>
+                        <option value="'Cooper Black', serif">Cooper Black</option>
+                        <option value="'Brush Script MT', cursive">Brush Script MT</option>
+                        <option value="'Lucida Handwriting', cursive">Lucida Handwriting</option>
+                        <option value="'Papyrus', fantasy">Papyrus</option>
+                        <option value="'Chalkduster', fantasy">Chalkduster</option>
+                        <option value="'Bradley Hand', cursive">Bradley Hand</option>
+                        <option value="'Marker Felt', fantasy">Marker Felt</option>
+                        <option value="'Luminari', fantasy">Luminari</option>
+                        <option value="'Bebas Neue', sans-serif">Bebas Neue</option>
+                        <option value="Oswald, sans-serif">Oswald</option>
+                        <option value="'Russo One', sans-serif">Russo One</option>
+                        <option value="'Anton', sans-serif">Anton</option>
+                        <option value="'Righteous', cursive">Righteous</option>
+                    </optgroup>
+                    <optgroup label="Handwriting/Script">
+                        <option value="'Comic Sans MS', cursive">Comic Sans MS</option>
+                        <option value="'Trebuchet MS', cursive">Trebuchet MS Script</option>
+                        <option value="'Brush Script MT', cursive">Brush Script</option>
+                        <option value="'Dancing Script', cursive">Dancing Script</option>
+                        <option value="'Great Vibes', cursive">Great Vibes</option>
+                        <option value="'Pacifico', cursive">Pacifico</option>
+                        <option value="'Kaushan Script', cursive">Kaushan Script</option>
+                        <option value="'Satisfy', cursive">Satisfy</option>
+                        <option value="'Caveat', cursive">Caveat</option>
+                        <option value="'Indie Flower', cursive">Indie Flower</option>
+                    </optgroup>
+                    <optgroup label="System Fonts">
+                        <option value="-apple-system, BlinkMacSystemFont, sans-serif">Apple System</option>
+                        <option value="system-ui, sans-serif">System UI</option>
+                        <option value="-webkit-pictograph">Emoji Font</option>
+                    </optgroup>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>Font Weight:</label>
+                <select id="fontWeight">
+                    <option value="normal">Normal</option>
+                    <option value="bold" selected>Bold</option>
+                    <option value="lighter">Lighter</option>
+                    <option value="100">100</option>
+                    <option value="300">300</option>
+                    <option value="500">500</option>
+                    <option value="700">700</option>
+                    <option value="900">900</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>Ausrichtung:</label>
+                <div class="alignment-buttons">
+                    <button type="button" class="align-btn active" data-align="left" title="Linksbündig">
+                        <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+                            <rect x="0" y="2" width="8" height="1"></rect>
+                            <rect x="0" y="5" width="12" height="1"></rect>
+                            <rect x="0" y="8" width="6" height="1"></rect>
+                        </svg>
+                    </button>
+                    <button type="button" class="align-btn" data-align="center" title="Zentriert">
+                        <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+                            <rect x="2" y="2" width="8" height="1"></rect>
+                            <rect x="0" y="5" width="12" height="1"></rect>
+                            <rect x="3" y="8" width="6" height="1"></rect>
+                        </svg>
+                    </button>
+                    <button type="button" class="align-btn" data-align="right" title="Rechtsbündig">
+                        <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+                            <rect x="4" y="2" width="8" height="1"></rect>
+                            <rect x="0" y="5" width="12" height="1"></rect>
+                            <rect x="6" y="8" width="6" height="1"></rect>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            
+            <h3 style="margin-top: 25px;">📐 Abstände & Design</h3>
+            
+            <div class="form-group">
+                <label>Äußerer Abstand (Margin):</label>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+                    <div>
+                        <label style="font-size: 12px; color: #666; margin-bottom: 3px;">Oben</label>
+                        <input type="text" id="marginTop" value="10px" placeholder="10px" style="width: 100%;">
+                    </div>
+                    <div>
+                        <label style="font-size: 12px; color: #666; margin-bottom: 3px;">Unten</label>
+                        <input type="text" id="marginBottom" value="10px" placeholder="10px" style="width: 100%;">
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                    <div>
+                        <label style="font-size: 12px; color: #666; margin-bottom: 3px;">Links</label>
+                        <input type="text" id="marginLeft" value="0px" placeholder="0px" style="width: 100%;">
+                    </div>
+                    <div>
+                        <label style="font-size: 12px; color: #666; margin-bottom: 3px;">Rechts</label>
+                        <input type="text" id="marginRight" value="0px" placeholder="0px" style="width: 100%;">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Innerer Abstand (Padding):</label>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+                    <div>
+                        <label style="font-size: 12px; color: #666; margin-bottom: 3px;">Oben</label>
+                        <input type="text" id="paddingTop" value="10px" placeholder="10px" style="width: 100%;">
+                    </div>
+                    <div>
+                        <label style="font-size: 12px; color: #666; margin-bottom: 3px;">Unten</label>
+                        <input type="text" id="paddingBottom" value="10px" placeholder="10px" style="width: 100%;">
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                    <div>
+                        <label style="font-size: 12px; color: #666; margin-bottom: 3px;">Links</label>
+                        <input type="text" id="paddingLeft" value="10px" placeholder="10px" style="width: 100%;">
+                    </div>
+                    <div>
+                        <label style="font-size: 12px; color: #666; margin-bottom: 3px;">Rechts</label>
+                        <input type="text" id="paddingRight" value="10px" placeholder="10px" style="width: 100%;">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Rahmen-Dicke:</label>
+                <input type="text" id="borderWidth" value="0px" placeholder="1px">
+            </div>
+            
+            <div class="form-group">
+                <label>Rahmen-Farbe:</label>
+                <div class="color-input">
+                    <input type="color" id="borderColor" value="#dddddd">
+                    <input type="text" id="borderColorHex" value="#dddddd">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Ecken-Rundung:</label>
+                <input type="text" id="borderRadius" value="4px" placeholder="4px">
+            </div>
+        </div>
+        
+        <div class="preview">
+            <h2>👀 Live Preview</h2>
+            
+            <div class="preview-area" id="previewArea">
+                <div id="previewBadge" class="preview-badge">
+                    <span id="previewDot" style="color: #2ecc71; font-size: 0.9em; margin-right: 6px;">●</span>
+                    <span id="previewLeft" style="color: #2ecc71;">Aktuell Verfügbar</span>
+                    <span id="previewMiddle" style="color: #2ecc71;">   —   </span>
+                    <span id="previewRight" style="color: #2ecc71;">in 1-3 Tagen bei dir</span>
+                </div>
+            </div>
+            
+            <div class="tip" style="font-size: 12px; margin: 15px 0; padding: 8px 12px; background: #fff3cd; border-left: 4px solid #ffc107;">
+                ℹ️ <strong>Hinweis:</strong> Im Live-Shop wird automatisch die Schriftart deines Shopify Themes verwendet - nicht die hier in der Preview ausgewählte!
+            </div>
+            
+            <div style="position: relative;">
+                <button class="copy-btn" onclick="copyToClipboard()">
+                    <span id="copyIcon">📋</span>
+                    <span id="copyText">Copy</span>
+                </button>
+                <div class="code-output" id="liquidCode">
+Loading...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updatePreview() {
+            try {
+                const showWhenAvailable = document.getElementById('showWhenAvailable').checked;
+                const showWhenUnavailable = document.getElementById('showWhenUnavailable').checked;
+                const showForGiftCards = document.getElementById('showForGiftCards').checked;
+                
+                const leftText = document.getElementById('leftText').value;
+                const middleSeparator = document.getElementById('middleSeparator').value;
+                const rightText = document.getElementById('rightText').value;
+                const showDot = document.getElementById('showDot').checked;
+                const transparentBackground = document.getElementById('transparentBackground').checked;
+                
+                const badgeBackground = transparentBackground ? 'transparent' : document.getElementById('badgeBackground').value;
+                const dotColor = document.getElementById('dotColor').value;
+                const leftColor = document.getElementById('leftColor').value;
+                const middleColor = document.getElementById('middleColor').value;
+                const rightColor = document.getElementById('rightColor').value;
+                
+                const fontSize = document.getElementById('fontSize').value;
+                const fontFamily = document.getElementById('fontFamily').value;
+                const fontWeight = document.getElementById('fontWeight').value;
+                
+                const marginTop = document.getElementById('marginTop').value;
+                const marginRight = document.getElementById('marginRight').value;
+                const marginBottom = document.getElementById('marginBottom').value;
+                const marginLeft = document.getElementById('marginLeft').value;
+                const paddingTop = document.getElementById('paddingTop').value;
+                const paddingRight = document.getElementById('paddingRight').value;
+                const paddingBottom = document.getElementById('paddingBottom').value;
+                const paddingLeft = document.getElementById('paddingLeft').value;
+                
+                const borderWidth = document.getElementById('borderWidth').value;
+                const borderColor = document.getElementById('borderColor').value;
+                const borderRadius = document.getElementById('borderRadius').value;
+                
+                // Get alignment from active button
+                const activeAlignBtn = document.querySelector('.align-btn.active');
+                const textAlign = activeAlignBtn ? activeAlignBtn.dataset.align : 'left';
+
+                // Update preview with alignment and styling
+                const badge = document.getElementById('previewBadge');
+                const previewArea = document.getElementById('previewArea');
+                
+                badge.style.fontSize = fontSize;
+                badge.style.fontFamily = fontFamily; // Only for preview
+                badge.style.fontWeight = fontWeight;
+                badge.style.backgroundColor = badgeBackground;
+                badge.style.margin = marginTop + ' ' + marginRight + ' ' + marginBottom + ' ' + marginLeft;
+                badge.style.padding = paddingTop + ' ' + paddingRight + ' ' + paddingBottom + ' ' + paddingLeft;
+                badge.style.border = borderWidth + ' solid ' + borderColor;
+                badge.style.borderRadius = borderRadius;
+                
+                // Show alignment in preview area
+                previewArea.style.justifyContent = textAlign === 'left' ? 'flex-start' : 
+                                                  textAlign === 'right' ? 'flex-end' : 'center';
+                
+                document.getElementById('previewDot').style.color = dotColor;
+                document.getElementById('previewDot').style.display = showDot ? 'inline' : 'none';
+                document.getElementById('previewDot').style.marginRight = showDot ? '6px' : '0';
+                
+                document.getElementById('previewLeft').textContent = leftText;
+                document.getElementById('previewLeft').style.color = leftColor;
+                
+                document.getElementById('previewMiddle').textContent = middleSeparator;
+                document.getElementById('previewMiddle').style.color = middleColor;
+                
+                document.getElementById('previewRight').textContent = rightText;
+                document.getElementById('previewRight').style.color = rightColor;
+                
+                // Generate Liquid code
+                const liquidCode = `{% comment %}
+===============================================
+HIER DEINE EINSTELLUNGEN ÄNDERN:
+===============================================
+{% endcomment %}
+
+{% comment %} ANZEIGE-BEDINGUNGEN {% endcomment %}
+{% assign show_when_available = ${showWhenAvailable} %}
+{% assign show_when_unavailable = ${showWhenUnavailable} %}
+{% assign show_for_gift_cards = ${showForGiftCards} %}
+
+{% comment %} TEXT-INHALTE {% endcomment %}
+{% assign left_text = "${leftText}" %}
+{% assign middle_separator = "${middleSeparator}" %}
+{% assign right_text = "${rightText}" %}
+
+{% comment %} FARBEN {% endcomment %}
+{% assign badge_background = "${badgeBackground}" %}
+{% assign dot_color = "${dotColor}" %}
+{% assign left_text_color = "${leftColor}" %}
+{% assign middle_separator_color = "${middleColor}" %}
+{% assign right_text_color = "${rightColor}" %}
+
+{% comment %} STYLING {% endcomment %}
+{% assign show_dot = ${showDot} %}
+{% assign font_size = "${fontSize}" %}
+{% assign font_weight = "${fontWeight}" %}
+{% assign text_align = "${textAlign}" %}
+
+{% comment %} ABSTÄNDE & DESIGN {% endcomment %}
+{% assign margin_top = "${marginTop}" %}
+{% assign margin_right = "${marginRight}" %}
+{% assign margin_bottom = "${marginBottom}" %}
+{% assign margin_left = "${marginLeft}" %}
+{% assign padding_top = "${paddingTop}" %}
+{% assign padding_right = "${paddingRight}" %}
+{% assign padding_bottom = "${paddingBottom}" %}
+{% assign padding_left = "${paddingLeft}" %}
+{% assign border_width = "${borderWidth}" %}
+{% assign border_color = "${borderColor}" %}
+{% assign border_radius = "${borderRadius}" %}
+
+{% comment %}
+HINWEISE:
+- show_when_available: true/false (bei verfügbaren Produkten anzeigen?)
+- show_when_unavailable: true/false (bei nicht verfügbaren Produkten anzeigen?)
+- show_for_gift_cards: true/false (bei Gutscheinen anzeigen?)
+- Gutscheine werden automatisch über product.gift_card? erkannt
+- middle_separator: " — ", " - ", " • ", "" (leer für nichts), etc.
+- font_weight: "normal", "bold", "lighter", "bolder", "100"-"900"
+- text_align: "left", "center", "right"
+- margin: oben rechts unten links (einzeln einstellbar)
+- padding: oben rechts unten links (einzeln einstellbar)
+- border_width: "0px", "1px", "2px", etc.
+- border_radius: "4px", "8px", "0px" (für eckig), etc.
+- badge_background: "transparent" oder Hex-Code
+- Farben: Jedes Element kann eine eigene Farbe haben (Hex-Code)
+- Schriftart: Wird automatisch vom Theme übernommen (keine font-family im Code!)
+{% endcomment %}
+
+{% comment %}
+===============================================
+AB HIER NICHTS VERÄNDERN:
+===============================================
+{% endcomment %}
+
+{% assign should_display = false %}
+{% assign is_gift_card = false %}
+
+{% comment %} Prüfe ob es sich um einen Gutschein handelt (über product.gift_card) {% endcomment %}
+{% assign is_gift_card = false %}
+{% if product.gift_card? %}
+  {% assign is_gift_card = true %}
+{% endif %}
+
+{% comment %} Entscheide ob Badge angezeigt werden soll {% endcomment %}
+{% if is_gift_card %}
+  {% if show_for_gift_cards %}
+    {% assign should_display = true %}
+  {% endif %}
+{% else %}
+  {% if product.available and show_when_available %}
+    {% assign should_display = true %}
+  {% elsif product.available == false and show_when_unavailable %}
+    {% assign should_display = true %}
+  {% endif %}
+{% endif %}
+
+{% if should_display %}
+  <div style="text-align: {{ text_align }};">
+    <span style="display: inline-flex;
+                 align-items: center;
+                 font-size: {{ font_size }};
+                 font-weight: {{ font_weight }};
+                 white-space: pre;
+                 background-color: {{ badge_background }};
+                 margin: {{ margin_top }} {{ margin_right }} {{ margin_bottom }} {{ margin_left }};
+                 padding: {{ padding_top }} {{ padding_right }} {{ padding_bottom }} {{ padding_left }};
+                 border: {{ border_width }} solid {{ border_color }};
+                 border-radius: {{ border_radius }};">
+      {% if show_dot %}
+        <span style="color: {{ dot_color }}; font-size: 0.9em; margin-right: 6px;">●</span>
+      {% endif %}
+      <span style="color: {{ left_text_color }};">{{ left_text }}</span><span style="color: {{ middle_separator_color }};">{{ middle_separator }}</span><span style="color: {{ right_text_color }};">{{ right_text }}</span>
+    </span>
+  </div>
+{% endif %}`;
+                
+                document.getElementById('liquidCode').textContent = liquidCode;
+            } catch (error) {
+                console.error('Error in updatePreview:', error);
+            }
+        }
+
+        function copyToClipboard() {
+            try {
+                const liquidCodeElement = document.getElementById('liquidCode');
+                const liquidCode = liquidCodeElement.textContent;
+                
+                navigator.clipboard.writeText(liquidCode).then(function() {
+                    const icon = document.getElementById('copyIcon');
+                    const text = document.getElementById('copyText');
+                    const btn = document.querySelector('.copy-btn');
+                    
+                    icon.textContent = '✅';
+                    text.textContent = 'Copied!';
+                    btn.style.background = '#27ae60';
+                    
+                    setTimeout(function() {
+                        icon.textContent = '📋';
+                        text.textContent = 'Copy';
+                        btn.style.background = '#333';
+                    }, 2000);
+                }).catch(function(err) {
+                    console.error('Error copying:', err);
+                });
+            } catch (error) {
+                console.error('Error in copyToClipboard:', error);
+            }
+        }
+
+        // Sync color picker with text input
+        function syncColorInputs() {
+            const pairs = [
+                ['badgeBackground', 'badgeBackgroundHex'],
+                ['dotColor', 'dotColorHex'],
+                ['leftColor', 'leftColorHex'],
+                ['middleColor', 'middleColorHex'],
+                ['rightColor', 'rightColorHex'],
+                ['borderColor', 'borderColorHex']
+            ];
+            
+            pairs.forEach(([colorId, hexId]) => {
+                const colorInput = document.getElementById(colorId);
+                const hexInput = document.getElementById(hexId);
+                
+                if (colorInput && hexInput) {
+                    colorInput.addEventListener('input', function() {
+                        if (!document.getElementById('transparentBackground').checked || colorId !== 'badgeBackground') {
+                            hexInput.value = this.value;
+                            updatePreview();
+                        }
+                    });
+                    
+                    hexInput.addEventListener('input', function() {
+                        if (!document.getElementById('transparentBackground').checked || colorId !== 'badgeBackground') {
+                            colorInput.value = this.value;
+                            updatePreview();
+                        }
+                    });
+                }
+            });
+        }
+
+        // Add event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            syncColorInputs();
+            
+            // Alignment button handlers
+            document.querySelectorAll('.align-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.align-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    updatePreview();
+                });
+            });
+            
+            // Transparent background toggle
+            const transparentBg = document.getElementById('transparentBackground');
+            if (transparentBg) {
+                transparentBg.addEventListener('change', function() {
+                    const colorPicker = document.getElementById('badgeBackground');
+                    const colorInput = document.getElementById('badgeBackgroundHex');
+                    
+                    if (this.checked) {
+                        colorPicker.disabled = true;
+                        colorInput.disabled = true;
+                        colorInput.value = 'transparent';
+                    } else {
+                        colorPicker.disabled = false;
+                        colorInput.disabled = false;
+                        colorInput.value = colorPicker.value;
+                    }
+                    updatePreview();
+                });
+            }
+            
+            // All other input listeners
+            const inputs = document.querySelectorAll('input, select');
+            inputs.forEach(input => {
+                input.addEventListener('input', updatePreview);
+                input.addEventListener('change', updatePreview);
+            });
+            
+            // Initial update
+            updatePreview();
+        });
+    </script>
+</body>
+</html>
